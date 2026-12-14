@@ -1,4 +1,6 @@
 // @ts-check
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 
@@ -85,5 +87,27 @@ export default defineConfig({
         },
       ],
     }),
+    {
+      name: "astro-slides-docs-demo",
+      hooks: {
+        "astro:build:done": ({ dir }) => {
+          const demoBase = `${BASE.replace(/\/$/, "")}/demo/`;
+          const demoOutput = fileURLToPath(new URL("demo/", dir));
+          execFileSync(
+            "pnpm",
+            [
+              "--filter",
+              "@astro-slides/example-morph-reel",
+              "build",
+              "--base",
+              demoBase,
+              "--outDir",
+              demoOutput,
+            ],
+            { cwd: new URL("../", import.meta.url), stdio: "inherit" },
+          );
+        },
+      },
+    },
   ],
 });
